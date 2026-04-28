@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, TextAreaField, SelectField, SubmitField
-from wtforms.validators import DataRequired, Length, Email, Optional
+from wtforms.validators import DataRequired, Length, Email, Optional, ValidationError
 from app.models import Provider
 
 class ProviderForm(FlaskForm):
@@ -45,7 +45,7 @@ class ProviderForm(FlaskForm):
         if hasattr(self, '_provider'):
             if field.data != self._provider.provider_code:
                 if Provider.query.filter_by(provider_code=field.data).first():
-                    raise ValueError('该服务商编码已存在。')
+                    raise ValidationError('该服务商编码已存在。')
         else:
             if Provider.query.filter_by(provider_code=field.data).first():
-                raise ValueError('该服务商编码已存在。')
+                raise ValidationError('该服务商编码已存在。')

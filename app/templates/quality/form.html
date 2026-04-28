@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ title }}</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.personnel_id.label(class="form-label") }}
+                        {{ form.personnel_id(class="form-select") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.work_order_id.label(class="form-label") }}
+                        {{ form.work_order_id(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.score_date.label(class="form-label") }}
+                        {{ form.score_date(class="form-control", type="date") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">综合评分</label>
+                        <input type="text" class="form-control" value="（自动计算）" disabled>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        {{ form.quality_score.label(class="form-label") }}
+                        {{ form.quality_score(class="form-control", type="range", min=0, max=100) }}
+                        <div class="text-center mt-1">
+                            <span class="fw-bold" id="quality_score_display">{{ form.quality_score.data or 80 }}</span> 分
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        {{ form.efficiency_score.label(class="form-label") }}
+                        {{ form.efficiency_score(class="form-control", type="range", min=0, max=100) }}
+                        <div class="text-center mt-1">
+                            <span class="fw-bold" id="efficiency_score_display">{{ form.efficiency_score.data or 80 }}</span> 分
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        {{ form.attitude_score.label(class="form-label") }}
+                        {{ form.attitude_score(class="form-control", type="range", min=0, max=100) }}
+                        <div class="text-center mt-1">
+                            <span class="fw-bold" id="attitude_score_display">{{ form.attitude_score.data or 80 }}</span> 分
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        {{ form.comments.label(class="form-label") }}
+                        {{ form.comments(class="form-control", rows=4, placeholder="请输入评价意见") }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{{ url_for('quality.list') }}" class="btn btn-secondary ms-2">
+                    <i class="bi bi-x-lg"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const qualityInput = document.querySelector('input[name="quality_score"]');
+    const efficiencyInput = document.querySelector('input[name="efficiency_score"]');
+    const attitudeInput = document.querySelector('input[name="attitude_score"]');
+    
+    const qualityDisplay = document.getElementById('quality_score_display');
+    const efficiencyDisplay = document.getElementById('efficiency_score_display');
+    const attitudeDisplay = document.getElementById('attitude_score_display');
+    
+    function updateDisplay(input, display) {
+        display.textContent = input.value;
+    }
+    
+    qualityInput.addEventListener('input', function() {
+        updateDisplay(this, qualityDisplay);
+    });
+    
+    efficiencyInput.addEventListener('input', function() {
+        updateDisplay(this, efficiencyDisplay);
+    });
+    
+    attitudeInput.addEventListener('input', function() {
+        updateDisplay(this, attitudeDisplay);
+    });
+});
+</script>
+{% endblock %}

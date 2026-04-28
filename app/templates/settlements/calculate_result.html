@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}计算结果 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">计算结果</h1>
+    <div class="action-buttons">
+        <a href="{{ url_for('settlements.calculate') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> 重新计算
+        </a>
+        <a href="{{ url_for('settlements.create') }}" class="btn btn-success">
+            <i class="bi bi-plus-lg"></i> 创建结算单
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        计算条件
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="detail-section">
+                    <div class="detail-label">结算周期</div>
+                    <div class="detail-value">{{ period_start }} 至 {{ period_end }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-section">
+                    <div class="detail-label">总工时</div>
+                    <div class="detail-value">{{ total_hours }} 小时</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-section">
+                    <div class="detail-label">加班工时</div>
+                    <div class="detail-value">{{ overtime_hours }} 小时</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        考勤明细
+    </div>
+    <div class="card-body">
+        {% if attendances %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>人员</th>
+                        <th>签到时间</th>
+                        <th>签退时间</th>
+                        <th>工作时长</th>
+                        <th>加班时长</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance in attendances %}
+                    <tr>
+                        <td>{{ attendance.attendance_date.strftime('%Y-%m-%d') if attendance.attendance_date else '-' }}</td>
+                        <td>{{ attendance.personnel.name if attendance.personnel else '-' }}</td>
+                        <td>{{ attendance.check_in_time.strftime('%H:%M') if attendance.check_in_time else '-' }}</td>
+                        <td>{{ attendance.check_out_time.strftime('%H:%M') if attendance.check_out_time else '-' }}</td>
+                        <td>{{ attendance.work_hours or 0 }} 小时</td>
+                        <td>{{ attendance.overtime_hours or 0 }} 小时</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-calendar-check" style="font-size: 3rem;"></i>
+            <p class="mt-2">该周期内暂无考勤记录</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

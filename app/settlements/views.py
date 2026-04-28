@@ -1,7 +1,7 @@
 from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app.settlements import settlements
-from app.models import Settlement, Provider, Contract, WorkOrder, Attendance, db
+from app.models import Settlement, Provider, Contract, WorkOrder, Attendance, Personnel, db
 from app.settlements.forms import SettlementForm
 from datetime import datetime, date, timedelta
 from dateutil.relativedelta import relativedelta

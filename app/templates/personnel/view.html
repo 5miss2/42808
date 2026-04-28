@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}{{ person.name }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">人员详情</h1>
+    <div class="action-buttons">
+        <a href="{{ url_for('personnel.edit', id=person.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        {% if person.status == 'active' %}
+        <button onclick="confirmAction('{{ url_for('personnel.deactivate', id=person.id) }}', '确定要停用该人员吗？')" class="btn btn-warning">
+            <i class="bi bi-person-x"></i> 停用
+        </button>
+        {% elif person.status == 'pending' %}
+        <button onclick="confirmAction('{{ url_for('personnel.approve', id=person.id) }}', '确定要审核通过该人员吗？')" class="btn btn-success">
+            <i class="bi bi-check-circle"></i> 通过
+        </button>
+        {% endif %}
+        <a href="{{ url_for('personnel.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                基本信息
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">人员编号</div>
+                            <div class="detail-value">{{ person.personnel_code }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">姓名</div>
+                            <div class="detail-value">{{ person.name }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">所属服务商</div>
+                            <div class="detail-value">
+                                <a href="{{ url_for('providers.view', id=person.provider.id) if person.provider else '#' }}">
+                                    {{ person.provider.name if person.provider else '-' }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">身份证号</div>
+                            <div class="detail-value">{{ person.id_card or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">性别</div>
+                            <div class="detail-value">
+                                {% if person.gender == 'male' %}男
+                                {% elif person.gender == 'female' %}女
+                                {% else %}-
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">出生日期</div>
+                            <div class="detail-value">{{ person.birth_date.strftime('%Y-%m-%d') if person.birth_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">联系电话</div>
+                            <div class="detail-value">{{ person.phone or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">邮箱</div>
+                            <div class="detail-value">{{ person.email or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">职位</div>
+                            <div class="detail-value">{{ person.position or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">技能等级</div>
+                            <div class="detail-value">
+                                {% if person.skill_level == 'senior' %}高级
+                                {% elif person.skill_level == 'intermediate' %}中级
+                                {% elif person.skill_level == 'junior' %}初级
+                                {% else %}-
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">入职日期</div>
+                            <div class="detail-value">{{ person.join_date.strftime('%Y-%m-%d') if person.join_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">离职日期</div>
+                            <div class="detail-value">{{ person.leave_date.strftime('%Y-%m-%d') if person.leave_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">住址</div>
+                            <div class="detail-value">{{ person.address or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">资质证书</div>
+                            <div class="detail-value">{{ person.certifications or '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                相关数据
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+                            <p class="stat-value">{{ person.work_orders.count() }}</p>
+                            <p class="stat-label">派单数量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <p class="stat-value">{{ person.attendances.count() }}</p>
+                            <p class="stat-label">考勤记录</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-star"></i>
+                            </div>
+                            <p class="stat-value">{{ person.quality_scores.count() }}</p>
+                            <p class="stat-label">质量评分</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                状态信息
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="detail-label">当前状态</div>
+                    <div class="mt-2">
+                        <span class="status-badge status-{{ person.status }}">
+                            {% if person.status == 'active' %}在职
+                            {% elif person.status == 'inactive' %}离职
+                            {% elif person.status == 'pending' %}待审核
+                            {% else %}{{ person.status }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">创建时间</div>
+                    <div class="detail-value">{{ person.created_at.strftime('%Y-%m-%d %H:%M') if person.created_at else '-' }}</div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">更新时间</div>
+                    <div class="detail-value">{{ person.updated_at.strftime('%Y-%m-%d %H:%M') if person.updated_at else '-' }}</div>
+                </div>
+                
+                {% if person.approved_at %}
+                <div class="mb-4">
+                    <div class="detail-label">审核时间</div>
+                    <div class="detail-value">{{ person.approved_at.strftime('%Y-%m-%d %H:%M') if person.approved_at else '-' }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -15,7 +15,7 @@ def list():
 @login_required
 def create():
     form = WorkOrderForm()
-    form.provider_id.choices = [(p.id, p.name) for p in Provider.query.filter_by(status='approved').all()
+    form.provider_id.choices = [(p.id, p.name) for p in Provider.query.filter_by(status='approved').all()]
     form.contract_id.choices = [(0, '请先选择服务商')]
     form.personnel_id.choices = [(0, '请先选择服务商')]
     

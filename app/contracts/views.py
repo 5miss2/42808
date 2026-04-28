@@ -84,17 +84,26 @@ def terminate(id):
 @contracts.route('/<int:id>/renew', methods=['GET', 'POST'])
 @login_required
 def renew(id):
+    from datetime import datetime as dt
     contract = Contract.query.get_or_404(id)
     if request.method == 'POST':
+        start_date_str = request.form.get('start_date')
+        end_date_str = request.form.get('end_date')
+        amount_str = request.form.get('amount')
+        
+        start_date = dt.strptime(start_date_str, '%Y-%m-%d').date() if start_date_str else None
+        end_date = dt.strptime(end_date_str, '%Y-%m-%d').date() if end_date_str else None
+        amount = float(amount_str) if amount_str else contract.amount
+        
         new_contract = Contract(
             contract_code=f"{contract.contract_code}_R{datetime.now().strftime('%Y%m%d')}",
             provider_id=contract.provider_id,
             title=f"{contract.title} (续签)",
             contract_type=contract.contract_type,
             content=contract.content,
-            start_date=request.form.get('start_date'),
-            end_date=request.form.get('end_date'),
-            amount=request.form.get('amount', contract.amount),
+            start_date=start_date,
+            end_date=end_date,
+            amount=amount,
             payment_terms=contract.payment_terms,
             status='draft'
         )
