@@ -1,0 +1,115 @@
+from flask import render_template, redirect, url_for, flash, request
+from flask_login import login_required, current_user
+from app.contracts import contracts
+from app.models import Contract, Provider, db
+from app.contracts.forms import ContractForm
+from datetime import datetime
+
+@contracts.route('/')
+@login_required
+def list():
+    contracts_list = Contract.query.order_by(Contract.created_at.desc()).all()
+    return render_template('contracts/list.html', contracts=contracts_list)
+
+@contracts.route('/create', methods=['GET', 'POST'])
+@login_required
+def create():
+    form = ContractForm()
+    form.provider_id.choices = [(p.id, p.name) for p in Provider.query.filter_by(status='approved').all()]
+    
+    if form.validate_on_submit():
+        contract = Contract(
+            contract_code=form.contract_code.data,
+            provider_id=form.provider_id.data,
+            title=form.title.data,
+            contract_type=form.contract_type.data,
+            content=form.content.data,
+            start_date=form.start_date.data,
+            end_date=form.end_date.data,
+            amount=form.amount.data,
+            payment_terms=form.payment_terms.data,
+            status='draft'
+        )
+        db.session.add(contract)
+        db.session.commit()
+        flash('合同创建成功！', 'success')
+        return redirect(url_for('contracts.list'))
+    
+    return render_template('contracts/form.html', form=form, title='新增合同')
+
+@contracts.route('/<int:id>')
+@login_required
+def view(id):
+    contract = Contract.query.get_or_404(id)
+    return render_template('contracts/view.html', contract=contract)
+
+@contracts.route('/<int:id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit(id):
+    contract = Contract.query.get_or_404(id)
+    form = ContractForm(obj=contract)
+    form.provider_id.choices = [(p.id, p.name) for p in Provider.query.filter_by(status='approved').all()]
+    
+    if form.validate_on_submit():
+        form.populate_obj(contract)
+        contract.updated_at = datetime.utcnow()
+        db.session.commit()
+        flash('合同信息更新成功！', 'success')
+        return redirect(url_for('contracts.view', id=contract.id))
+    
+    return render_template('contracts/form.html', form=form, 
+                          title='编辑合同', contract=contract)
+
+@contracts.route('/<int:id>/approve', methods=['POST'])
+@login_required
+def approve(id):
+    contract = Contract.query.get_or_404(id)
+    contract.status = 'active'
+    contract.approved_by = current_user.id
+    contract.approved_at = datetime.utcnow()
+    db.session.commit()
+    flash('合同已审批通过！', 'success')
+    return redirect(url_for('contracts.view', id=contract.id))
+
+@contracts.route('/<int:id>/terminate', methods=['POST'])
+@login_required
+def terminate(id):
+    contract = Contract.query.get_or_404(id)
+    contract.status = 'terminated'
+    contract.updated_at = datetime.utcnow()
+    db.session.commit()
+    flash('合同已终止！', 'warning')
+    return redirect(url_for('contracts.view', id=contract.id))
+
+@contracts.route('/<int:id>/renew', methods=['GET', 'POST'])
+@login_required
+def renew(id):
+    contract = Contract.query.get_or_404(id)
+    if request.method == 'POST':
+        new_contract = Contract(
+            contract_code=f"{contract.contract_code}_R{datetime.now().strftime('%Y%m%d')}",
+            provider_id=contract.provider_id,
+            title=f"{contract.title} (续签)",
+            contract_type=contract.contract_type,
+            content=contract.content,
+            start_date=request.form.get('start_date'),
+            end_date=request.form.get('end_date'),
+            amount=request.form.get('amount', contract.amount),
+            payment_terms=contract.payment_terms,
+            status='draft'
+        )
+        db.session.add(new_contract)
+        db.session.commit()
+        flash('续签合同创建成功！', 'success')
+        return redirect(url_for('contracts.view', id=new_contract.id))
+    
+    return render_template('contracts/renew.html', contract=contract)
+
+@contracts.route('/<int:id>/delete', methods=['POST'])
+@login_required
+def delete(id):
+    contract = Contract.query.get_or_404(id)
+    db.session.delete(contract)
+    db.session.commit()
+    flash('合同已删除！', 'success')
+    return redirect(url_for('contracts.list'))

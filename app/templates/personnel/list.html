@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}人员备案 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">人员备案</h1>
+    <a href="{{ url_for('personnel.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 新增人员
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if personnel %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>人员编号</th>
+                        <th>姓名</th>
+                        <th>服务商</th>
+                        <th>职位</th>
+                        <th>技能等级</th>
+                        <th>联系电话</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for person in personnel %}
+                    <tr>
+                        <td><a href="{{ url_for('personnel.view', id=person.id) }}">{{ person.personnel_code }}</a></td>
+                        <td>{{ person.name }}</td>
+                        <td>{{ person.provider.name if person.provider else '-' }}</td>
+                        <td>{{ person.position or '-' }}</td>
+                        <td>
+                            {% if person.skill_level == 'senior' %}高级
+                            {% elif person.skill_level == 'intermediate' %}中级
+                            {% elif person.skill_level == 'junior' %}初级
+                            {% else %}-
+                            {% endif %}
+                        </td>
+                        <td>{{ person.phone or '-' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ person.status }}">
+                                {% if person.status == 'active' %}在职
+                                {% elif person.status == 'inactive' %}离职
+                                {% elif person.status == 'pending' %}待审核
+                                {% else %}{{ person.status }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('personnel.view', id=person.id) }}" class="btn btn-sm btn-outline-info">查看</a>
+                                <a href="{{ url_for('personnel.edit', id=person.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                <button onclick="confirmDelete('{{ url_for('personnel.delete', id=person.id) }}', '确定要删除该人员吗？')" class="btn btn-sm btn-outline-danger">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-people" style="font-size: 3rem;"></i>
+            <p class="mt-2">暂无人员记录</p>
+            <a href="{{ url_for('personnel.create') }}" class="btn btn-primary mt-2">添加第一个人员</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}合同管理 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">合同管理</h1>
+    <a href="{{ url_for('contracts.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 新增合同
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if contracts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>合同编号</th>
+                        <th>合同标题</th>
+                        <th>服务商</th>
+                        <th>合同类型</th>
+                        <th>开始日期</th>
+                        <th>结束日期</th>
+                        <th>合同金额</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contract in contracts %}
+                    <tr>
+                        <td><a href="{{ url_for('contracts.view', id=contract.id) }}">{{ contract.contract_code }}</a></td>
+                        <td>{{ contract.title }}</td>
+                        <td>{{ contract.provider.name if contract.provider else '-' }}</td>
+                        <td>
+                            {% if contract.contract_type == 'service' %}服务合同
+                            {% elif contract.contract_type == 'maintenance' %}维护合同
+                            {% elif contract.contract_type == 'outsourcing' %}外包合同
+                            {% elif contract.contract_type == 'other' %}其他
+                            {% else %}-
+                            {% endif %}
+                        </td>
+                        <td>{{ contract.start_date.strftime('%Y-%m-%d') if contract.start_date else '-' }}</td>
+                        <td>{{ contract.end_date.strftime('%Y-%m-%d') if contract.end_date else '-' }}</td>
+                        <td>¥{{ '%.2f'|format(contract.amount or 0) }}</td>
+                        <td>
+                            <span class="status-badge status-{{ contract.status }}">
+                                {% if contract.status == 'draft' %}草稿
+                                {% elif contract.status == 'active' %}执行中
+                                {% elif contract.status == 'terminated' %}已终止
+                                {% elif contract.status == 'expired' %}已过期
+                                {% else %}{{ contract.status }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('contracts.view', id=contract.id) }}" class="btn btn-sm btn-outline-info">查看</a>
+                                <a href="{{ url_for('contracts.edit', id=contract.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                <button onclick="confirmDelete('{{ url_for('contracts.delete', id=contract.id) }}', '确定要删除该合同吗？')" class="btn btn-sm btn-outline-danger">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-file-earmark-text" style="font-size: 3rem;"></i>
+            <p class="mt-2">暂无合同记录</p>
+            <a href="{{ url_for('contracts.create') }}" class="btn btn-primary mt-2">添加第一个合同</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
