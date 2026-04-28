@@ -41,11 +41,12 @@ class ProviderForm(FlaskForm):
     
     submit = SubmitField('保存')
     
+    def __init__(self, *args, **kwargs):
+        self._provider = kwargs.pop('provider', None)
+        super(ProviderForm, self).__init__(*args, **kwargs)
+    
     def validate_provider_code(self, field):
-        if hasattr(self, '_provider'):
-            if field.data != self._provider.provider_code:
-                if Provider.query.filter_by(provider_code=field.data).first():
-                    raise ValidationError('该服务商编码已存在。')
-        else:
-            if Provider.query.filter_by(provider_code=field.data).first():
+        existing = Provider.query.filter_by(provider_code=field.data).first()
+        if existing:
+            if self._provider is None or existing.id != self._provider.id:
                 raise ValidationError('该服务商编码已存在。')

@@ -10,13 +10,25 @@
             <i class="bi bi-pencil"></i> 编辑
         </a>
         {% if provider.status == 'pending' %}
-        <button onclick="confirmAction('{{ url_for('providers.approve', id=provider.id) }}', '确定要审核通过该服务商吗？')" class="btn btn-success">
-            <i class="bi bi-check-circle"></i> 通过
-        </button>
-        <button onclick="confirmAction('{{ url_for('providers.reject', id=provider.id) }}', '确定要拒绝该服务商吗？')" class="btn btn-warning">
-            <i class="bi bi-x-circle"></i> 拒绝
-        </button>
+        <form method="POST" action="{{ url_for('providers.approve', id=provider.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-success" onclick="return confirm('确定要审核通过该服务商吗？');">
+                <i class="bi bi-check-circle"></i> 通过
+            </button>
+        </form>
+        <form method="POST" action="{{ url_for('providers.reject', id=provider.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-warning" onclick="return confirm('确定要拒绝该服务商吗？');">
+                <i class="bi bi-x-circle"></i> 拒绝
+            </button>
+        </form>
         {% endif %}
+        <form method="POST" action="{{ url_for('providers.delete', id=provider.id) }}" style="display: inline;" onsubmit="return confirm('确定要删除该服务商吗？');">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> 删除
+            </button>
+        </form>
         <a href="{{ url_for('providers.list') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> 返回列表
         </a>

@@ -10,14 +10,26 @@
             <i class="bi bi-pencil"></i> 编辑
         </a>
         {% if person.status == 'active' %}
-        <button onclick="confirmAction('{{ url_for('personnel.deactivate', id=person.id) }}', '确定要停用该人员吗？')" class="btn btn-warning">
-            <i class="bi bi-person-x"></i> 停用
-        </button>
+        <form method="POST" action="{{ url_for('personnel.deactivate', id=person.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-warning" onclick="return confirm('确定要停用该人员吗？');">
+                <i class="bi bi-person-x"></i> 停用
+            </button>
+        </form>
         {% elif person.status == 'pending' %}
-        <button onclick="confirmAction('{{ url_for('personnel.approve', id=person.id) }}', '确定要审核通过该人员吗？')" class="btn btn-success">
-            <i class="bi bi-check-circle"></i> 通过
-        </button>
+        <form method="POST" action="{{ url_for('personnel.approve', id=person.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-success" onclick="return confirm('确定要审核通过该人员吗？');">
+                <i class="bi bi-check-circle"></i> 通过
+            </button>
+        </form>
         {% endif %}
+        <form method="POST" action="{{ url_for('personnel.delete', id=person.id) }}" style="display: inline;" onsubmit="return confirm('确定要删除该人员吗？');">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> 删除
+            </button>
+        </form>
         <a href="{{ url_for('personnel.list') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> 返回列表
         </a>

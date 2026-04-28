@@ -13,14 +13,26 @@
             <i class="bi bi-arrow-repeat"></i> 续签
         </a>
         {% if contract.status == 'draft' %}
-        <button onclick="confirmAction('{{ url_for('contracts.approve', id=contract.id) }}', '确定要审批通过该合同吗？')" class="btn btn-success">
-            <i class="bi bi-check-circle"></i> 审批通过
-        </button>
+        <form method="POST" action="{{ url_for('contracts.approve', id=contract.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-success" onclick="return confirm('确定要审批通过该合同吗？');">
+                <i class="bi bi-check-circle"></i> 审批通过
+            </button>
+        </form>
         {% elif contract.status == 'active' %}
-        <button onclick="confirmAction('{{ url_for('contracts.terminate', id=contract.id) }}', '确定要终止该合同吗？')" class="btn btn-warning">
-            <i class="bi bi-x-circle"></i> 终止合同
-        </button>
+        <form method="POST" action="{{ url_for('contracts.terminate', id=contract.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-warning" onclick="return confirm('确定要终止该合同吗？');">
+                <i class="bi bi-x-circle"></i> 终止合同
+            </button>
+        </form>
         {% endif %}
+        <form method="POST" action="{{ url_for('contracts.delete', id=contract.id) }}" style="display: inline;" onsubmit="return confirm('确定要删除该合同吗？');">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> 删除
+            </button>
+        </form>
         <a href="{{ url_for('contracts.list') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> 返回列表
         </a>
