@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ title }}</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.order_code.label(class="form-label") }}
+                        {{ form.order_code(class="form-control", placeholder="请输入派单编号") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.provider_id.label(class="form-label") }}
+                        {{ form.provider_id(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control", placeholder="请输入派单标题") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.work_type.label(class="form-label") }}
+                        {{ form.work_type(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.contract_id.label(class="form-label") }}
+                        {{ form.contract_id(class="form-select") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.personnel_id.label(class="form-label") }}
+                        {{ form.personnel_id(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.location.label(class="form-label") }}
+                        {{ form.location(class="form-control", placeholder="请输入服务地点") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.priority.label(class="form-label") }}
+                        {{ form.priority(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.plan_start_date.label(class="form-label") }}
+                        {{ form.plan_start_date(class="form-control", type="datetime-local") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.plan_end_date.label(class="form-label") }}
+                        {{ form.plan_end_date(class="form-control", type="datetime-local") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=4, placeholder="请输入服务描述") }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{{ url_for('workorders.list') }}" class="btn btn-secondary ms-2">
+                    <i class="bi bi-x-lg"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const providerSelect = document.querySelector('select[name="provider_id"]');
+    const contractSelect = document.querySelector('select[name="contract_id"]');
+    const personnelSelect = document.querySelector('select[name="personnel_id"]');
+    
+    providerSelect.addEventListener('change', function() {
+        const providerId = this.value;
+        
+        contractSelect.innerHTML = '<option value="0">请先选择服务商</option>';
+        personnelSelect.innerHTML = '<option value="0">请先选择服务商</option>';
+        
+        if (providerId) {
+            console.log('Provider selected:', providerId);
+        }
+    });
+});
+</script>
+{% endblock %}

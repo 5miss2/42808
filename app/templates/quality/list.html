@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}质量评分 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">质量评分</h1>
+    <div class="action-buttons">
+        <a href="{{ url_for('quality.statistics') }}" class="btn btn-outline-info">
+            <i class="bi bi-bar-chart"></i> 统计
+        </a>
+        <a href="{{ url_for('quality.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> 新增评分
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if scores %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>评价日期</th>
+                        <th>被评价人员</th>
+                        <th>关联派单</th>
+                        <th>综合评分</th>
+                        <th>服务质量</th>
+                        <th>工作效率</th>
+                        <th>服务态度</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for score in scores %}
+                    <tr>
+                        <td>{{ score.score_date.strftime('%Y-%m-%d') if score.score_date else '-' }}</td>
+                        <td>{{ score.personnel.name if score.personnel else '-' }}</td>
+                        <td>{{ score.work_order.order_code if score.work_order else '-' }}</td>
+                        <td>
+                            <span class="fw-medium {% if score.total_score >= 90 %}text-success{% elif score.total_score >= 70 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ score.total_score }}分
+                            </span>
+                        </td>
+                        <td>{{ score.quality_score or 0 }}分</td>
+                        <td>{{ score.efficiency_score or 0 }}分</td>
+                        <td>{{ score.attitude_score or 0 }}分</td>
+                        <td>
+                            <span class="status-badge status-{{ score.status }}">
+                                {% if score.status == 'draft' %}草稿
+                                {% elif score.status == 'submitted' %}已提交
+                                {% elif score.status == 'approved' %}已确认
+                                {% else %}{{ score.status }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('quality.view', id=score.id) }}" class="btn btn-sm btn-outline-info">查看</a>
+                                {% if score.status == 'draft' %}
+                                <a href="{{ url_for('quality.edit', id=score.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-star" style="font-size: 3rem;"></i>
+            <p class="mt-2">暂无质量评分记录</p>
+            <a href="{{ url_for('quality.create') }}" class="btn btn-primary mt-2">添加第一个评分</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

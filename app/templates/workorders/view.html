@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}{{ work_order.title }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">派单详情</h1>
+    <div class="action-buttons">
+        <a href="{{ url_for('workorders.edit', id=work_order.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        {% if work_order.status == 'pending' %}
+        <button onclick="confirmAction('{{ url_for('workorders.assign', id=work_order.id) }}', '确定要分配该派单吗？')" class="btn btn-success">
+            <i class="bi bi-person-check"></i> 分配
+        </button>
+        {% elif work_order.status == 'in_progress' %}
+        <button onclick="confirmAction('{{ url_for('workorders.complete', id=work_order.id) }}', '确定要标记该派单为已完成吗？')" class="btn btn-success">
+            <i class="bi bi-check-circle"></i> 完成
+        </button>
+        {% endif %}
+        <a href="{{ url_for('workorders.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                基本信息
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">派单编号</div>
+                            <div class="detail-value">{{ work_order.order_code }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">派单标题</div>
+                            <div class="detail-value">{{ work_order.title }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">服务商</div>
+                            <div class="detail-value">
+                                <a href="{{ url_for('providers.view', id=work_order.provider.id) if work_order.provider else '#' }}">
+                                    {{ work_order.provider.name if work_order.provider else '-' }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">指派人员</div>
+                            <div class="detail-value">
+                                {% if work_order.personnel %}
+                                <a href="{{ url_for('personnel.view', id=work_order.personnel.id) }}">
+                                    {{ work_order.personnel.name }}
+                                </a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">关联合同</div>
+                            <div class="detail-value">
+                                {% if work_order.contract %}
+                                <a href="{{ url_for('contracts.view', id=work_order.contract.id) }}">
+                                    {{ work_order.contract.title }}
+                                </a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">服务类型</div>
+                            <div class="detail-value">
+                                {% if work_order.work_type == 'installation' %}安装
+                                {% elif work_order.work_type == 'maintenance' %}维护
+                                {% elif work_order.work_type == 'repair' %}维修
+                                {% elif work_order.work_type == 'inspection' %}巡检
+                                {% elif work_order.work_type == 'training' %}培训
+                                {% elif work_order.work_type == 'other' %}其他
+                                {% else %}-
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">服务地点</div>
+                            <div class="detail-value">{{ work_order.location or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">优先级</div>
+                            <div class="detail-value">
+                                {% if work_order.priority == 'urgent' %}
+                                <span class="text-danger"><i class="bi bi-exclamation-triangle"></i> 紧急</span>
+                                {% elif work_order.priority == 'high' %}
+                                <span class="text-warning">高</span>
+                                {% elif work_order.priority == 'normal' %}
+                                <span class="text-primary">普通</span>
+                                {% else %}
+                                <span class="text-muted">低</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">计划开始时间</div>
+                            <div class="detail-value">{{ work_order.plan_start_date.strftime('%Y-%m-%d %H:%M') if work_order.plan_start_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">计划完成时间</div>
+                            <div class="detail-value">{{ work_order.plan_end_date.strftime('%Y-%m-%d %H:%M') if work_order.plan_end_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">实际开始时间</div>
+                            <div class="detail-value">{{ work_order.actual_start_date.strftime('%Y-%m-%d %H:%M') if work_order.actual_start_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">实际完成时间</div>
+                            <div class="detail-value">{{ work_order.actual_end_date.strftime('%Y-%m-%d %H:%M') if work_order.actual_end_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">服务描述</div>
+                            <div class="detail-value">{{ work_order.description or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">完成结果</div>
+                            <div class="detail-value">{{ work_order.result_description or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">备注</div>
+                            <div class="detail-value">{{ work_order.remarks or '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                相关数据
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <p class="stat-value">{{ work_order.attendances.count() }}</p>
+                            <p class="stat-label">考勤记录</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-star"></i>
+                            </div>
+                            <p class="stat-value">{{ work_order.quality_scores.count() }}</p>
+                            <p class="stat-label">质量评分</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-currency-yen"></i>
+                            </div>
+                            <p class="stat-value">{{ work_order.settlements.count() }}</p>
+                            <p class="stat-label">结算记录</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                状态信息
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="detail-label">当前状态</div>
+                    <div class="mt-2">
+                        <span class="status-badge status-{{ work_order.status }}">
+                            {% if work_order.status == 'pending' %}待分配
+                            {% elif work_order.status == 'in_progress' %}进行中
+                            {% elif work_order.status == 'completed' %}已完成
+                            {% elif work_order.status == 'cancelled' %}已取消
+                            {% else %}{{ work_order.status }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">创建时间</div>
+                    <div class="detail-value">{{ work_order.created_at.strftime('%Y-%m-%d %H:%M') if work_order.created_at else '-' }}</div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">更新时间</div>
+                    <div class="detail-value">{{ work_order.updated_at.strftime('%Y-%m-%d %H:%M') if work_order.updated_at else '-' }}</div>
+                </div>
+                
+                {% if work_order.assigned_at %}
+                <div class="mb-4">
+                    <div class="detail-label">分配时间</div>
+                    <div class="detail-value">{{ work_order.assigned_at.strftime('%Y-%m-%d %H:%M') if work_order.assigned_at else '-' }}</div>
+                </div>
+                {% endif %}
+                
+                {% if work_order.completed_at %}
+                <div class="mb-4">
+                    <div class="detail-label">完成时间</div>
+                    <div class="detail-value">{{ work_order.completed_at.strftime('%Y-%m-%d %H:%M') if work_order.completed_at else '-' }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}服务派单 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">服务派单</h1>
+    <a href="{{ url_for('workorders.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 新增派单
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if work_orders %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>派单编号</th>
+                        <th>标题</th>
+                        <th>服务商</th>
+                        <th>指派人员</th>
+                        <th>优先级</th>
+                        <th>状态</th>
+                        <th>计划时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in work_orders %}
+                    <tr>
+                        <td><a href="{{ url_for('workorders.view', id=order.id) }}">{{ order.order_code }}</a></td>
+                        <td>{{ order.title }}</td>
+                        <td>{{ order.provider.name if order.provider else '-' }}</td>
+                        <td>{{ order.personnel.name if order.personnel else '-' }}</td>
+                        <td>
+                            {% if order.priority == 'urgent' %}
+                            <span class="text-danger"><i class="bi bi-exclamation-triangle"></i> 紧急</span>
+                            {% elif order.priority == 'high' %}
+                            <span class="text-warning">高</span>
+                            {% elif order.priority == 'normal' %}
+                            <span class="text-primary">普通</span>
+                            {% else %}
+                            <span class="text-muted">低</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ order.status }}">
+                                {% if order.status == 'pending' %}待分配
+                                {% elif order.status == 'in_progress' %}进行中
+                                {% elif order.status == 'completed' %}已完成
+                                {% elif order.status == 'cancelled' %}已取消
+                                {% else %}{{ order.status }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if order.plan_start_date %}
+                            {{ order.plan_start_date.strftime('%m-%d') }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('workorders.view', id=order.id) }}" class="btn btn-sm btn-outline-info">查看</a>
+                                <a href="{{ url_for('workorders.edit', id=order.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                <button onclick="confirmDelete('{{ url_for('workorders.delete', id=order.id) }}', '确定要删除该派单吗？')" class="btn btn-sm btn-outline-danger">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-clipboard-check" style="font-size: 3rem;"></i>
+            <p class="mt-2">暂无派单记录</p>
+            <a href="{{ url_for('workorders.create') }}" class="btn btn-primary mt-2">添加第一个派单</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

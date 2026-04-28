@@ -1,0 +1,51 @@
+from flask_wtf import FlaskForm
+from wtforms import StringField, TextAreaField, SelectField, SubmitField
+from wtforms.validators import DataRequired, Length, Email, Optional, ValidationError
+from app.models import Provider
+
+class ProviderForm(FlaskForm):
+    provider_code = StringField('服务商编码', validators=[
+        DataRequired(), Length(max=50)
+    ])
+    name = StringField('服务商名称', validators=[
+        DataRequired(), Length(max=200)
+    ])
+    legal_person = StringField('法人代表', validators=[
+        Optional(), Length(max=100)
+    ])
+    contact_person = StringField('联系人', validators=[
+        DataRequired(), Length(max=100)
+    ])
+    contact_phone = StringField('联系电话', validators=[
+        DataRequired(), Length(max=20)
+    ])
+    contact_email = StringField('联系邮箱', validators=[
+        Optional(), Email(), Length(max=120)
+    ])
+    address = StringField('地址', validators=[
+        Optional(), Length(max=500)
+    ])
+    business_license = StringField('营业执照号', validators=[
+        Optional(), Length(max=100)
+    ])
+    business_scope = TextAreaField('经营范围', validators=[
+        Optional()
+    ])
+    qualification_level = SelectField('资质等级', choices=[
+        ('', '请选择'),
+        ('A', 'A级'),
+        ('B', 'B级'),
+        ('C', 'C级'),
+        ('D', 'D级')
+    ], validators=[Optional()])
+    
+    submit = SubmitField('保存')
+    
+    def validate_provider_code(self, field):
+        if hasattr(self, '_provider'):
+            if field.data != self._provider.provider_code:
+                if Provider.query.filter_by(provider_code=field.data).first():
+                    raise ValidationError('该服务商编码已存在。')
+        else:
+            if Provider.query.filter_by(provider_code=field.data).first():
+                raise ValidationError('该服务商编码已存在。')

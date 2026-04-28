@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ title }}</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.settlement_code.label(class="form-label") }}
+                        {{ form.settlement_code(class="form-control", placeholder="请输入结算单号") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.provider_id.label(class="form-label") }}
+                        {{ form.provider_id(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.contract_id.label(class="form-label") }}
+                        {{ form.contract_id(class="form-select") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.work_order_id.label(class="form-label") }}
+                        {{ form.work_order_id(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.period_start.label(class="form-label") }}
+                        {{ form.period_start(class="form-control", type="date") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.period_end.label(class="form-label") }}
+                        {{ form.period_end(class="form-control", type="date") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.total_amount.label(class="form-label") }}
+                        {{ form.total_amount(class="form-control", placeholder="请输入结算总金额") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.deduction_amount.label(class="form-label") }}
+                        {{ form.deduction_amount(class="form-control", placeholder="请输入扣款金额") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        {{ form.settlement_details.label(class="form-label") }}
+                        {{ form.settlement_details(class="form-control", rows=4, placeholder="请输入结算明细") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        {{ form.remarks.label(class="form-label") }}
+                        {{ form.remarks(class="form-control", rows=3, placeholder="请输入备注") }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{{ url_for('settlements.list') }}" class="btn btn-secondary ms-2">
+                    <i class="bi bi-x-lg"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

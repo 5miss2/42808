@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}费用计算 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">费用计算</h1>
+    <div class="action-buttons">
+        <a href="{{ url_for('settlements.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">选择服务商</label>
+                        <select name="provider_id" class="form-select" required>
+                            <option value="">请选择服务商</option>
+                            {% for provider in providers %}
+                            <option value="{{ provider.id }}">{{ provider.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">结算周期开始</label>
+                        <input type="date" name="period_start" class="form-control" 
+                               value="{{ default_start.strftime('%Y-%m-%d') if default_start else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">结算周期结束</label>
+                        <input type="date" name="period_end" class="form-control" 
+                               value="{{ default_end.strftime('%Y-%m-%d') if default_end else '' }}" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-calculator"></i> 计算费用
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

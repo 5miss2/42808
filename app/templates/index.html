@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">仪表盘</h1>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-building"></i>
+            </div>
+            <p class="stat-value">{{ stats.total_providers }}</p>
+            <p class="stat-label">服务商总数</p>
+            <div class="small text-muted mt-2">
+                活跃: <span class="text-success">{{ stats.active_providers }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <p class="stat-value">{{ stats.total_contracts }}</p>
+            <p class="stat-label">合同总数</p>
+            <div class="small text-muted mt-2">
+                执行中: <span class="text-primary">{{ stats.active_contracts }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-people"></i>
+            </div>
+            <p class="stat-value">{{ stats.total_personnel }}</p>
+            <p class="stat-label">人员总数</p>
+            <div class="small text-muted mt-2">
+                在职: <span class="text-success">{{ stats.active_personnel }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+            <p class="stat-value">{{ stats.total_work_orders }}</p>
+            <p class="stat-label">派单总数</p>
+            <div class="small text-muted mt-2">
+                进行中: <span class="text-info">{{ stats.in_progress_work_orders }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>最近派单</span>
+                <a href="{{ url_for('workorders.list') }}" class="btn btn-sm btn-outline-primary">
+                    查看全部
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_work_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>派单编号</th>
+                                <th>标题</th>
+                                <th>服务商</th>
+                                <th>优先级</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_work_orders %}
+                            <tr>
+                                <td><a href="{{ url_for('workorders.view', id=order.id) }}">{{ order.order_code }}</a></td>
+                                <td>{{ order.title }}</td>
+                                <td>{{ order.provider.name if order.provider else '-' }}</td>
+                                <td>
+                                    {% if order.priority == 'urgent' %}
+                                    <span class="text-danger"><i class="bi bi-exclamation-triangle"></i> 紧急</span>
+                                    {% elif order.priority == 'high' %}
+                                    <span class="text-warning">高</span>
+                                    {% elif order.priority == 'normal' %}
+                                    <span class="text-primary">普通</span>
+                                    {% else %}
+                                    <span class="text-muted">低</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ order.status }}">
+                                        {% if order.status == 'pending' %}待分配
+                                        {% elif order.status == 'in_progress' %}进行中
+                                        {% elif order.status == 'completed' %}已完成
+                                        {% elif order.status == 'cancelled' %}已取消
+                                        {% else %}{{ order.status }}
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') if order.created_at else '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                    <p class="mt-2">暂无派单记录</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">待办事项</div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('workorders.list') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-clipboard me-2 text-warning"></i> 待分配派单</span>
+                        <span class="badge bg-warning rounded-pill">{{ stats.pending_work_orders }}</span>
+                    </a>
+                    <a href="{{ url_for('attendance.list') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-calendar-check me-2 text-info"></i> 待审核考勤</span>
+                        <span class="badge bg-info rounded-pill">{{ stats.pending_attendances }}</span>
+                    </a>
+                    <a href="{{ url_for('settlements.list') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-currency-yen me-2 text-success"></i> 待审批结算</span>
+                        <span class="badge bg-success rounded-pill">{{ stats.pending_settlements }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">最近质量评分</div>
+            <div class="card-body">
+                {% if recent_quality_scores %}
+                {% for score in recent_quality_scores %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <p class="mb-1 fw-medium">{{ score.personnel.name if score.personnel else '-' }}</p>
+                        <small class="text-muted">{{ score.score_date.strftime('%Y-%m-%d') if score.score_date else '-' }}</small>
+                    </div>
+                    <div class="text-end">
+                        <p class="mb-1 fw-bold {% if score.total_score >= 90 %}text-success{% elif score.total_score >= 70 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ score.total_score }}分
+                        </p>
+                        <div class="d-flex gap-1">
+                            <span class="small text-muted">质{{ score.quality_score|int }}</span>
+                            <span class="small text-muted">效{{ score.efficiency_score|int }}</span>
+                            <span class="small text-muted">态{{ score.attitude_score|int }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-3 text-muted">
+                    <small>暂无评分记录</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
