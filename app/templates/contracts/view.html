@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ contract.title }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">合同详情</h1>
+    <div class="action-buttons">
+        <a href="{{ url_for('contracts.edit', id=contract.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{{ url_for('contracts.renew', id=contract.id) }}" class="btn btn-outline-info">
+            <i class="bi bi-arrow-repeat"></i> 续签
+        </a>
+        {% if contract.status == 'draft' %}
+        <form method="POST" action="{{ url_for('contracts.approve', id=contract.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-success" onclick="return confirm('确定要审批通过该合同吗？');">
+                <i class="bi bi-check-circle"></i> 审批通过
+            </button>
+        </form>
+        {% elif contract.status == 'active' %}
+        <form method="POST" action="{{ url_for('contracts.terminate', id=contract.id) }}" style="display: inline;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-warning" onclick="return confirm('确定要终止该合同吗？');">
+                <i class="bi bi-x-circle"></i> 终止合同
+            </button>
+        </form>
+        {% endif %}
+        <form method="POST" action="{{ url_for('contracts.delete', id=contract.id) }}" style="display: inline;" onsubmit="return confirm('确定要删除该合同吗？');">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> 删除
+            </button>
+        </form>
+        <a href="{{ url_for('contracts.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                基本信息
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">合同编号</div>
+                            <div class="detail-value">{{ contract.contract_code }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">合同标题</div>
+                            <div class="detail-value">{{ contract.title }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">服务商</div>
+                            <div class="detail-value">
+                                <a href="{{ url_for('providers.view', id=contract.provider.id) if contract.provider else '#' }}">
+                                    {{ contract.provider.name if contract.provider else '-' }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">合同类型</div>
+                            <div class="detail-value">
+                                {% if contract.contract_type == 'service' %}服务合同
+                                {% elif contract.contract_type == 'maintenance' %}维护合同
+                                {% elif contract.contract_type == 'outsourcing' %}外包合同
+                                {% elif contract.contract_type == 'other' %}其他
+                                {% else %}-
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">开始日期</div>
+                            <div class="detail-value">{{ contract.start_date.strftime('%Y-%m-%d') if contract.start_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">结束日期</div>
+                            <div class="detail-value">{{ contract.end_date.strftime('%Y-%m-%d') if contract.end_date else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">合同金额</div>
+                            <div class="detail-value">¥{{ '%.2f'|format(contract.amount or 0) }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">合同内容</div>
+                            <div class="detail-value">{{ contract.content or '-' }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">付款条款</div>
+                            <div class="detail-value">{{ contract.payment_terms or '-' }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">备注</div>
+                            <div class="detail-value">{{ contract.remarks or '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                相关数据
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+                            <p class="stat-value">{{ contract.work_orders.count() }}</p>
+                            <p class="stat-label">派单数量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-currency-yen"></i>
+                            </div>
+                            <p class="stat-value">{{ contract.settlements.count() }}</p>
+                            <p class="stat-label">结算数量</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                状态信息
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="detail-label">当前状态</div>
+                    <div class="mt-2">
+                        <span class="status-badge status-{{ contract.status }}">
+                            {% if contract.status == 'draft' %}草稿
+                            {% elif contract.status == 'active' %}执行中
+                            {% elif contract.status == 'terminated' %}已终止
+                            {% elif contract.status == 'expired' %}已过期
+                            {% else %}{{ contract.status }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">创建时间</div>
+                    <div class="detail-value">{{ contract.created_at.strftime('%Y-%m-%d %H:%M') if contract.created_at else '-' }}</div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">更新时间</div>
+                    <div class="detail-value">{{ contract.updated_at.strftime('%Y-%m-%d %H:%M') if contract.updated_at else '-' }}</div>
+                </div>
+                
+                {% if contract.sign_date %}
+                <div class="mb-4">
+                    <div class="detail-label">签订日期</div>
+                    <div class="detail-value">{{ contract.sign_date.strftime('%Y-%m-%d') if contract.sign_date else '-' }}</div>
+                </div>
+                {% endif %}
+                
+                {% if contract.approved_at %}
+                <div class="mb-4">
+                    <div class="detail-label">审批时间</div>
+                    <div class="detail-value">{{ contract.approved_at.strftime('%Y-%m-%d %H:%M') if contract.approved_at else '-' }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

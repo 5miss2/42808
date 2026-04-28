@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}结算详情 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">结算详情</h1>
+    <div class="action-buttons">
+        {% if settlement.status == 'draft' %}
+        <a href="{{ url_for('settlements.edit', id=settlement.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <button onclick="confirmAction('{{ url_for('settlements.submit', id=settlement.id) }}', '确定要提交该结算单吗？')" class="btn btn-success">
+            <i class="bi bi-send"></i> 提交
+        </button>
+        {% elif settlement.status == 'pending' %}
+        <button onclick="confirmAction('{{ url_for('settlements.approve', id=settlement.id) }}', '确定要审批通过该结算单吗？')" class="btn btn-success">
+            <i class="bi bi-check-circle"></i> 通过
+        </button>
+        <button onclick="confirmAction('{{ url_for('settlements.reject', id=settlement.id) }}', '确定要驳回该结算单吗？')" class="btn btn-warning">
+            <i class="bi bi-x-circle"></i> 驳回
+        </button>
+        {% elif settlement.status == 'approved' %}
+        <button onclick="confirmAction('{{ url_for('settlements.pay', id=settlement.id) }}', '确定要标记该结算单为已付款吗？')" class="btn btn-success">
+            <i class="bi bi-cash"></i> 标记已付款
+        </button>
+        {% endif %}
+        <a href="{{ url_for('settlements.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                结算信息
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">结算单号</div>
+                            <div class="detail-value">{{ settlement.settlement_code }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">服务商</div>
+                            <div class="detail-value">
+                                {% if settlement.provider %}
+                                <a href="{{ url_for('providers.view', id=settlement.provider.id) }}">
+                                    {{ settlement.provider.name }}
+                                </a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">关联合同</div>
+                            <div class="detail-value">
+                                {% if settlement.contract %}
+                                <a href="{{ url_for('contracts.view', id=settlement.contract.id) }}">
+                                    {{ settlement.contract.title }}
+                                </a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">关联派单</div>
+                            <div class="detail-value">
+                                {% if settlement.work_order %}
+                                <a href="{{ url_for('workorders.view', id=settlement.work_order.id) }}">
+                                    {{ settlement.work_order.title }}
+                                </a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">结算周期开始</div>
+                            <div class="detail-value">{{ settlement.period_start.strftime('%Y-%m-%d') if settlement.period_start else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">结算周期结束</div>
+                            <div class="detail-value">{{ settlement.period_end.strftime('%Y-%m-%d') if settlement.period_end else '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                费用明细
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <div class="detail-label mb-2">结算总金额</div>
+                            <div class="fs-4 fw-bold">¥{{ '%.2f'|format(settlement.total_amount or 0) }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <div class="detail-label mb-2">扣款金额</div>
+                            <div class="fs-4 fw-bold text-danger">-¥{{ '%.2f'|format(settlement.deduction_amount or 0) }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                            <div class="detail-label mb-2">实付金额</div>
+                            <div class="fs-4 fw-bold text-success">¥{{ '%.2f'|format(settlement.actual_amount or 0) }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-4 mt-4">
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">结算明细</div>
+                            <div class="detail-value">{{ settlement.settlement_details or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">备注</div>
+                            <div class="detail-value">{{ settlement.remarks or '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                状态信息
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="detail-label">当前状态</div>
+                    <div class="mt-2">
+                        <span class="status-badge status-{{ settlement.status }}">
+                            {% if settlement.status == 'draft' %}草稿
+                            {% elif settlement.status == 'pending' %}待审批
+                            {% elif settlement.status == 'approved' %}已审批
+                            {% elif settlement.status == 'paid' %}已付款
+                            {% elif settlement.status == 'rejected' %}已驳回
+                            {% else %}{{ settlement.status }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">创建时间</div>
+                    <div class="detail-value">{{ settlement.created_at.strftime('%Y-%m-%d %H:%M') if settlement.created_at else '-' }}</div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">更新时间</div>
+                    <div class="detail-value">{{ settlement.updated_at.strftime('%Y-%m-%d %H:%M') if settlement.updated_at else '-' }}</div>
+                </div>
+                
+                {% if settlement.approved_at %}
+                <div class="mb-4">
+                    <div class="detail-label">审批时间</div>
+                    <div class="detail-value">{{ settlement.approved_at.strftime('%Y-%m-%d %H:%M') if settlement.approved_at else '-' }}</div>
+                </div>
+                {% endif %}
+                
+                {% if settlement.payment_date %}
+                <div class="mb-4">
+                    <div class="detail-label">付款日期</div>
+                    <div class="detail-value">{{ settlement.payment_date.strftime('%Y-%m-%d') if settlement.payment_date else '-' }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

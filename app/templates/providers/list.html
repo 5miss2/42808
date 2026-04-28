@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}服务商管理 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">服务商管理</h1>
+    <a href="{{ url_for('providers.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 新增服务商
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if providers %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>服务商编码</th>
+                        <th>服务商名称</th>
+                        <th>法人代表</th>
+                        <th>联系人</th>
+                        <th>联系电话</th>
+                        <th>资质等级</th>
+                        <th>状态</th>
+                        <th>评分</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for provider in providers %}
+                    <tr>
+                        <td><a href="{{ url_for('providers.view', id=provider.id) }}">{{ provider.provider_code }}</a></td>
+                        <td>{{ provider.name }}</td>
+                        <td>{{ provider.legal_person or '-' }}</td>
+                        <td>{{ provider.contact_person or '-' }}</td>
+                        <td>{{ provider.contact_phone or '-' }}</td>
+                        <td>{{ provider.qualification_level or '-' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ provider.status }}">
+                                {% if provider.status == 'pending' %}待审核
+                                {% elif provider.status == 'approved' %}已通过
+                                {% elif provider.status == 'rejected' %}已拒绝
+                                {% else %}{{ provider.status }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if provider.rating > 0 %}
+                            <span class="fw-medium {% if provider.rating >= 4.5 %}text-success{% elif provider.rating >= 3.5 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ '%.1f'|format(provider.rating) }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('providers.view', id=provider.id) }}" class="btn btn-sm btn-outline-info">查看</a>
+                                <a href="{{ url_for('providers.edit', id=provider.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                <button onclick="confirmDelete('{{ url_for('providers.delete', id=provider.id) }}', '确定要删除该服务商吗？')" class="btn btn-sm btn-outline-danger">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-building" style="font-size: 3rem;"></i>
+            <p class="mt-2">暂无服务商记录</p>
+            <a href="{{ url_for('providers.create') }}" class="btn btn-primary mt-2">添加第一个服务商</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

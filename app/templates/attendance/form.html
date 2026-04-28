@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ title }}</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.personnel_id.label(class="form-label") }}
+                        {{ form.personnel_id(class="form-select") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.work_order_id.label(class="form-label") }}
+                        {{ form.work_order_id(class="form-select") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.attendance_date.label(class="form-label") }}
+                        {{ form.attendance_date(class="form-control", type="date") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.work_hours.label(class="form-label") }}
+                        {{ form.work_hours(class="form-control", placeholder="请输入工作时长") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.check_in_time.label(class="form-label") }}
+                        {{ form.check_in_time(class="form-control", type="datetime-local") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.check_out_time.label(class="form-label") }}
+                        {{ form.check_out_time(class="form-control", type="datetime-local") }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        {{ form.overtime_hours.label(class="form-label") }}
+                        {{ form.overtime_hours(class="form-control", placeholder="请输入加班时长") }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <input type="text" class="form-control" value="待审核" disabled>
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        {{ form.remarks.label(class="form-label") }}
+                        {{ form.remarks(class="form-control", rows=3, placeholder="请输入备注") }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{{ url_for('attendance.list') }}" class="btn btn-secondary ms-2">
+                    <i class="bi bi-x-lg"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

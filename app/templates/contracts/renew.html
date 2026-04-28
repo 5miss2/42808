@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}续签合同 - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">续签合同</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> 原合同信息：
+            <strong>{{ contract.contract_code }}</strong> - {{ contract.title }}
+        </div>
+        
+        <form method="POST">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">新合同编号</label>
+                        <input type="text" class="form-control" name="contract_code" 
+                               value="{{ contract.contract_code }}_R{{ now.strftime('%Y%m%d') }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">合同标题</label>
+                        <input type="text" class="form-control" name="title" 
+                               value="{{ contract.title }} (续签)" required>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">开始日期</label>
+                        <input type="date" class="form-control" name="start_date" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">结束日期</label>
+                        <input type="date" class="form-control" name="end_date" required>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">合同金额</label>
+                        <input type="number" class="form-control" name="amount" step="0.01" 
+                               value="{{ contract.amount }}" min="0">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 创建续签合同
+                </button>
+                <a href="{{ url_for('contracts.view', id=contract.id) }}" class="btn btn-secondary ms-2">
+                    <i class="bi bi-x-lg"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    
+    // 设置默认开始日期为原合同结束日期
+    {% if contract.end_date %}
+    const originalEndDate = "{{ contract.end_date.strftime('%Y-%m-%d') }}";
+    document.querySelector('input[name="start_date"]').value = originalEndDate;
+    {% else %}
+    document.querySelector('input[name="start_date"]').value = today;
+    {% endif %}
+</script>
+{% endblock %}
