@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}{{ provider.name }} - 外包服务商管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="page-title">服务商详情</h1>
+    <div class="action-buttons">
+        <a href="{{ url_for('providers.edit', id=provider.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        {% if provider.status == 'pending' %}
+        <button onclick="confirmAction('{{ url_for('providers.approve', id=provider.id) }}', '确定要审核通过该服务商吗？')" class="btn btn-success">
+            <i class="bi bi-check-circle"></i> 通过
+        </button>
+        <button onclick="confirmAction('{{ url_for('providers.reject', id=provider.id) }}', '确定要拒绝该服务商吗？')" class="btn btn-warning">
+            <i class="bi bi-x-circle"></i> 拒绝
+        </button>
+        {% endif %}
+        <a href="{{ url_for('providers.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                基本信息
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">服务商编码</div>
+                            <div class="detail-value">{{ provider.provider_code }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">服务商名称</div>
+                            <div class="detail-value">{{ provider.name }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">法人代表</div>
+                            <div class="detail-value">{{ provider.legal_person or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">资质等级</div>
+                            <div class="detail-value">{{ provider.qualification_level or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">联系人</div>
+                            <div class="detail-value">{{ provider.contact_person or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">联系电话</div>
+                            <div class="detail-value">{{ provider.contact_phone or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">联系邮箱</div>
+                            <div class="detail-value">{{ provider.contact_email or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <div class="detail-label">营业执照号</div>
+                            <div class="detail-value">{{ provider.business_license or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">地址</div>
+                            <div class="detail-value">{{ provider.address or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="detail-section">
+                            <div class="detail-label">经营范围</div>
+                            <div class="detail-value">{{ provider.business_scope or '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                相关数据
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+                            <p class="stat-value">{{ provider.contracts.count() }}</p>
+                            <p class="stat-label">合同数量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <p class="stat-value">{{ provider.personnel.count() }}</p>
+                            <p class="stat-label">人员数量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+                            <p class="stat-value">{{ provider.work_orders.count() }}</p>
+                            <p class="stat-label">派单数量</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                状态信息
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="detail-label">当前状态</div>
+                    <div class="mt-2">
+                        <span class="status-badge status-{{ provider.status }}">
+                            {% if provider.status == 'pending' %}待审核
+                            {% elif provider.status == 'approved' %}已通过
+                            {% elif provider.status == 'rejected' %}已拒绝
+                            {% else %}{{ provider.status }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">综合评分</div>
+                    <div class="mt-2">
+                        {% if provider.rating > 0 %}
+                        <span class="fs-4 fw-bold {% if provider.rating >= 4.5 %}text-success{% elif provider.rating >= 3.5 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ '%.1f'|format(provider.rating) }} / 5.0
+                        </span>
+                        {% else %}
+                        <span class="text-muted">暂无评分</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">创建时间</div>
+                    <div class="detail-value">{{ provider.created_at.strftime('%Y-%m-%d %H:%M') if provider.created_at else '-' }}</div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="detail-label">更新时间</div>
+                    <div class="detail-value">{{ provider.updated_at.strftime('%Y-%m-%d %H:%M') if provider.updated_at else '-' }}</div>
+                </div>
+                
+                {% if provider.approved_at %}
+                <div class="mb-4">
+                    <div class="detail-label">审核时间</div>
+                    <div class="detail-value">{{ provider.approved_at.strftime('%Y-%m-%d %H:%M') if provider.approved_at else '-' }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
